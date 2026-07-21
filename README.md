@@ -1,49 +1,168 @@
 # Together
 
-Together is a shared workspace for people who coordinate life together: family, friends, teammates, clubs, care circles, and work groups. A new authenticated user starts with an empty account, creates a space, invites people with a link, then adds context, conversations, tasks, and calendar items as the space grows. The public landing page includes audience-specific product pages and the signed-in workspace focuses on spaces, context, chat, calendar, and settings.
+### Shared spaces for the people you actually coordinate with.
 
-## Run locally
+Together turns messy group chat into clear ownership — tasks, events, notes, and conversation, organized by **space**. Family dinner plans, friend trips, work crews, clubs: each space stays fully separate, with its own people, calendar, and home feed.
+
+Built for the **OpenAI Hackathon**, with assistance from **GPT-5.6**.
+
+<br />
+
+<p align="center">
+  <a href="https://together-app-blue.vercel.app"><strong>Live demo →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://together-app-blue.vercel.app/sign-up">Create an account</a>
+</p>
+
+---
+
+## What it does
+
+| Capability | Detail |
+| --- | --- |
+| **Spaces** | Isolated rooms (Slack-style). Work in one space never leaks into another. Color-coded, invite-only. |
+| **Home** | The living task board — due dates, owners, tags, status pulses, one-click complete. |
+| **Tell Together** | Plain-English commands: *“Tennis at 4pm on 25th July”* → correct event + Home item, in your timezone. |
+| **Calendar** | Month / week / year views for shared events and dated work. |
+| **Chat** | Space-wide chat plus per-task threads so context stays attached to the work. |
+| **Notes** | Capture decisions, links, and source material the group needs to remember. |
+| **Invites** | Share a link; people join the right space with the right role. |
+| **Assignments** | Give someone a task — they own it on Home (optional email notify via Resend). |
+| **Day & night** | A calm mint day theme and a warm charcoal night mode. |
+
+---
+
+## Product principles
+
+- **One space = one world.** No cross-contamination between spaces.
+- **Say it, don’t form it.** Tell Together understands dates, times, people, and intent.
+- **Ownership is visible.** Every open item shows who owns it and when it matters.
+- **Free-tier first.** Designed to run on generous free developer platforms end to end.
+
+---
+
+## Technology
+
+### Application
+
+| Layer | Choice |
+| --- | --- |
+| Framework | **Next.js 14** (App Router) |
+| Language | **TypeScript** |
+| UI | **React 18**, custom CSS, **Lucide** icons |
+| Auth | **Clerk** (email / Google, middleware-protected routes) |
+| Database | **Neon** serverless Postgres |
+| ORM | **Prisma 5** |
+| Hosting | **Vercel** |
+| PWA bits | Web app manifest + service worker registration |
+
+### Intelligence
+
+| Piece | Choice |
+| --- | --- |
+| Natural-language commands | Local timezone-aware intent parser (`Tell Together`) |
+| Optional LLM upgrade | **Groq** or **Gemini** free tiers (app works without them) |
+| Hackathon authorship | Assisted by **GPT-5.6** |
+
+### Optional integrations
+
+| Piece | Choice |
+| --- | --- |
+| Assignment email | **Resend** free tier |
+| Identity sync | Clerk user profile → Prisma `User` |
+
+---
+
+## Architecture (at a glance)
+
+```
+Browser (Next.js + Clerk)
+        │
+        ▼
+  App Router API  ──────►  Prisma  ──────►  Neon Postgres
+        │
+        ├─ Tell Together (local parser ± Groq/Gemini)
+        └─ Optional Resend (assignment mail)
+```
+
+Each space scopes **tasks**, **events**, **messages**, **notes**, and **memberships**. Switching spaces clears the client feed and reloads only that space’s data.
+
+---
+
+## Quick start
 
 ```bash
+git clone https://github.com/skx56/Together.git
+cd Together
+cp .env.example .env.local
 npm install
-npm run dev
+npx prisma db push
+npm run dev -- -p 3030
 ```
 
-Open `http://localhost:3000`. With Clerk keys configured, signed-out users can create an account with Google/email and signed-in users land in the workspace. Without Clerk keys, the app stays in local preview mode.
+Open [http://localhost:3030](http://localhost:3030).
 
-If another app already owns port 3000, run:
+### Environment
 
 ```bash
-npm run dev -- --hostname 127.0.0.1 --port 3002
+# Required — Clerk
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+
+# Required — Neon
+DATABASE_URL=
+
+# Optional — Tell Together LLM
+GROQ_API_KEY=
+# GEMINI_API_KEY=
+
+# Optional — assignment emails
+# RESEND_API_KEY=
+# EMAIL_FROM="Together <onboarding@resend.dev>"
 ```
 
-Then open `http://127.0.0.1:3002`.
+### Deploy
 
-## Demo API
+```bash
+npx vercel
+```
 
-`GET /api/demo/plan` remains available for the local preview path. It intentionally has no dependency on an OpenAI key, database, auth provider, or storage provider.
+Set the same env vars on the Vercel project. Add your production URL in the Clerk dashboard (domains / redirects).
 
-## Auth Setup
+**Production:** [https://together-app-blue.vercel.app](https://together-app-blue.vercel.app)
 
-1. Create a Clerk app and enable Google under Social connections.
-2. Copy `.env.example` to `.env.local`.
-3. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
-4. Restart `npm run dev`.
+---
 
-The auth screens live at `/sign-in` and `/sign-up`, and the root app is wrapped in Clerk middleware/provider when keys are present.
+## Repository map
 
-## Local preview flows to try
+```
+app/
+  api/           REST routes — spaces, tasks, events, messages, notes, invites, tell
+  workspace.tsx  Signed-in product shell
+  page.tsx       Marketing + auth gate
+lib/
+  ask.ts         Tell Together intent parsing
+  auth.ts        Clerk ↔ Prisma user bridge
+  prisma.ts      DB client
+  time.ts        Timezone-safe wall clocks
+  email.ts       Assignment notifications
+prisma/
+  schema.prisma  Spaces, members, tasks, events, messages, sources, invites
+```
 
-- Without Clerk keys, the app runs in local preview mode with sample content.
-- With Clerk keys, sign in to create a fresh space and use the invite link from Settings.
-- Calendar supports month, week, and agenda views.
-- Context and chat start empty for a new authenticated space and persist locally in the browser.
+---
 
-## Next integration steps
+## Built with
 
-1. Add Clerk user synchronization into Prisma.
-2. Generate the Prisma client and connect Neon using `.env.example`.
-3. Move spaces, members, invites, sources, messages, and events into database-backed storage.
-4. Add the optional OpenAI organize route behind a daily quota and source hash.
+**Next.js · React · TypeScript · Clerk · Neon · Prisma · Vercel · Lucide**  
+Optional: **Groq · Gemini · Resend**
 
-The UI is designed to keep the demo path usable while those services are configured.
+Assisted by **GPT-5.6** for the OpenAI Hackathon.
+
+---
+
+<p align="center">
+  <em>Coordinate life — together.</em>
+</p>

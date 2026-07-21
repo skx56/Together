@@ -1,5 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
 import Link from "next/link";
+import { BrandMark } from "../../brand-mark";
 import { clerkAppearance } from "../../clerk-appearance";
 
 export default function SignInPage() {
@@ -26,7 +27,7 @@ export default function SignInPage() {
 function AuthAside() {
   return (
     <section className="auth-aside">
-      <Link className="wordmark" href="/"><span className="wordmark-mark">+</span>Together</Link>
+      <Link className="wordmark" href="/"><BrandMark className="wordmark-mark" size={22} />Together</Link>
       <div>
         <p className="eyebrow">Welcome back</p>
         <h1>Jump back into the plan without asking what changed.</h1>
@@ -42,9 +43,9 @@ function AuthAside() {
           <span>Team launch</span>
           <strong>2 updates since yesterday</strong>
         </div>
-        <div className="mini-space-row done"><span/>Demo moved to 3 PM</div>
-        <div className="mini-space-row"><span/>Owner needed for recap</div>
-        <div className="mini-space-row"><span/>Invite link ready for design</div>
+        <div className="mini-space-row done"><span className="status-dot now"/>Demo moved to 3 PM</div>
+        <div className="mini-space-row"><span className="status-dot later"/>Owner needed for recap</div>
+        <div className="mini-space-row"><span className="status-dot later"/>Invite link ready for design</div>
       </div>
     </section>
   );

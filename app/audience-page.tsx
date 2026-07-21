@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, CalendarDays, Check, Clipboard, FileText, MessageCircle, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { BrandMark } from "./brand-mark";
 
 export type AudienceKey = "personal" | "small-business" | "family" | "teams-and-friends";
 
@@ -71,7 +72,7 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
   return (
     <main className="audience-page">
       <nav className="audience-nav">
-        <a className="wordmark" href="/"><span className="wordmark-mark">+</span>Together</a>
+        <a className="wordmark" href="/"><BrandMark className="wordmark-mark" size={22} />Together</a>
         <div className="audience-nav-links">{navItems.map((item) => <a className={item.href.slice(1) === audience ? "active" : ""} href={item.href} key={item.href}>{item.label}</a>)}</div>
         <div className="audience-nav-actions"><a className="quiet-button" href="/sign-in">Sign in</a><a className="nav-cta" href="/sign-up">Start a space <ArrowRight size={16}/></a></div>
       </nav>
@@ -112,7 +113,7 @@ export default function AudiencePage({ audience }: { audience: AudienceKey }) {
       <section className="audience-platform"><div className="center-intro"><p className="eyebrow">EVERYWHERE YOU NEED IT</p><h2>One shared source of truth across web and mobile.</h2><p>Capture quickly from your phone, then plan and review in the browser when the group needs more room.</p></div><div className="platform-grid"><article><span>WEB</span><h3>Web workspace</h3><p>Plan, review, search, and hand off from a larger screen.</p></article><article><span>MOBILE</span><h3>Quick capture</h3><p>Bring in a thought, message, or voice update from wherever you are.</p></article><article><span>SHARED</span><h3>One current plan</h3><p>Everyone sees the same owners, dates, sources, and open questions.</p></article></div></section>
 
       <section className="audience-cta"><div><p className="eyebrow">READY TO TRY IT?</p><h2>Bring your {audience === "personal" ? "day" : "people and moving parts"} into one calm system.</h2><p>Start a shared space, invite your people, and make the next step obvious.</p></div><a className="primary-button large" href="/sign-up">Create your space <ArrowRight size={18}/></a></section>
-      <footer><a className="wordmark" href="/"><span className="wordmark-mark">+</span>Together</a><span>Shared memory for life together.</span><span>© 2026</span></footer>
+      <footer><a className="wordmark" href="/"><BrandMark className="wordmark-mark" size={22} />Together</a><span>Shared memory for life together.</span><span>© 2026</span></footer>
     </main>
   );
 }

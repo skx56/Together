@@ -1,5 +1,6 @@
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
+import { BrandMark } from "../../brand-mark";
 import { clerkAppearance } from "../../clerk-appearance";
 
 export default function SignUpPage() {
@@ -26,7 +27,7 @@ export default function SignUpPage() {
 function AuthAside() {
   return (
     <section className="auth-aside">
-      <Link className="wordmark" href="/"><span className="wordmark-mark">+</span>Together</Link>
+      <Link className="wordmark" href="/"><BrandMark className="wordmark-mark" size={22} />Together</Link>
       <div>
         <p className="eyebrow">Create your space</p>
         <h1>Start with a shared space that already feels organized.</h1>
@@ -42,9 +43,9 @@ function AuthAside() {
           <span>Tonight’s dinner</span>
           <strong>4 people aligned</strong>
         </div>
-        <div className="mini-space-row done"><span/>Venue confirmed from chat</div>
-        <div className="mini-space-row"><span/>Waiting on Sam’s plus-one</div>
-        <div className="mini-space-row"><span/>Handoff brief ready for the group</div>
+        <div className="mini-space-row done"><span className="status-dot now"/>Venue confirmed from chat</div>
+        <div className="mini-space-row"><span className="status-dot later"/>Waiting on Sam’s plus-one</div>
+        <div className="mini-space-row"><span className="status-dot later"/>Handoff brief ready for the group</div>
       </div>
     </section>
   );

@@ -3,50 +3,72 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-enum SpaceRole { owner member }
-enum SourceType { chat note image transcript }
-enum AnalysisStatus { pending ready failed }
-enum AnalysisMode { live seed }
-enum EventStatus { confirmed needs_confirmation }
-enum TaskStatus { ready blocked done }
-enum TaskPriority { low medium high }
-enum ConflictSeverity { attention urgent }
-enum ConflictStatus { open resolved }
+enum SpaceRole {
+  owner
+  member
+}
+
+enum SourceType {
+  chat
+  note
+  image
+  transcript
+}
+
+enum EventStatus {
+  confirmed
+  needs_confirmation
+}
+
+enum TaskStatus {
+  ready
+  blocked
+  done
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+}
 
 model User {
   id          String        @id @default(cuid())
   clerkId     String        @unique
   displayName String
+  email       String?
   avatarUrl   String?
   timezone    String        @default("UTC")
   createdAt   DateTime      @default(now())
   memberships SpaceMember[]
   ownedSpaces Space[]       @relation("SpaceCreator")
-  activities  Activity[]
+  messages    Message[]
+  assignedTasks Task[]      @relation("TaskAssignee")
+  createdTasks  Task[]      @relation("TaskCreator")
+  createdEvents Event[]     @relation("EventCreator")
+  createdSources Source[]   @relation("SourceCreator")
 }
 
 model Space {
-  id                   String           @id @default(cuid())
-  name                 String
-  description          String?
-  primaryOrganizerName String?
-  createdById          String
-  createdBy            User             @relation("SpaceCreator", fields: [createdById], references: [id])
-  updatedAt            DateTime         @updatedAt
-  createdAt            DateTime         @default(now())
-  memberships          SpaceMember[]
-  invites              Invite[]
-  sources              Source[]
-  analyses             Analysis[]
-  events               Event[]
-  tasks                Task[]
-  conflicts            Conflict[]
-  handoffs             HandoffSnapshot[]
-  activities           Activity[]
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  kind        String        @default("family")
+  color       String        @default("#2f5d50")
+  createdById String
+  createdBy   User          @relation("SpaceCreator", fields: [createdById], references: [id])
+  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime      @default(now())
+  memberships SpaceMember[]
+  invites     Invite[]
+  sources     Source[]
+  events      Event[]
+  tasks       Task[]
+  messages    Message[]
 }
 
 model SpaceMember {
@@ -57,6 +79,7 @@ model SpaceMember {
   joinedAt DateTime  @default(now())
   space    Space     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([spaceId, userId])
   @@index([userId])
 }
@@ -68,112 +91,80 @@ model Invite {
   createdById String
   expiresAt   DateTime
   revokedAt   DateTime?
-  maxUses     Int       @default(20)
+  maxUses     Int       @default(50)
   useCount    Int       @default(0)
   space       Space     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
   @@index([spaceId])
 }
 
 model Source {
   id          String     @id @default(cuid())
   spaceId     String
-  type        SourceType
+  type        SourceType @default(note)
   title       String
   bodyText    String
-  blobUrl     String?
-  authorLabel String?
   createdById String
   createdAt   DateTime   @default(now())
   space       Space      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdBy   User       @relation("SourceCreator", fields: [createdById], references: [id])
+
   @@index([spaceId])
 }
 
-model Analysis {
-  id               String         @id @default(cuid())
-  spaceId          String
-  status           AnalysisStatus  @default(pending)
-  mode             AnalysisMode
-  model            String?
-  summary          String?
-  continuityScore  Int?
-  rawJson          Json
-  sourceHash       String
-  error            String?
-  createdAt        DateTime       @default(now())
-  space            Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  events           Event[]
-  tasks            Task[]
-  conflicts        Conflict[]
-  handoffs         HandoffSnapshot[]
-  @@index([spaceId, createdAt])
-}
-
 model Event {
-  id         String       @id @default(cuid())
-  spaceId    String
-  analysisId String
-  title      String
-  startAt    DateTime?
-  ownerName  String?
-  status     EventStatus
-  sourceIds  Json
-  sortKey    String
-  space      Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  analysis   Analysis     @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  id          String      @id @default(cuid())
+  spaceId     String
+  title       String
+  detail      String?
+  startAt     DateTime
+  endAt       DateTime?
+  status      EventStatus @default(confirmed)
+  createdById String
+  createdAt   DateTime    @default(now())
+  space       Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdBy   User        @relation("EventCreator", fields: [createdById], references: [id])
+  messages    Message[]
+
+  @@index([spaceId, startAt])
 }
 
 model Task {
-  id         String       @id @default(cuid())
-  spaceId    String
-  analysisId String
-  title      String
-  ownerName  String?
-  dueAt      DateTime?
-  priority   TaskPriority  @default(medium)
-  status     TaskStatus    @default(ready)
-  missingInfo String?
-  sourceIds  Json
-  space      Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  analysis   Analysis      @relation(fields: [analysisId], references: [id], onDelete: Cascade)
-  @@index([spaceId, dueAt])
-}
+  id          String       @id @default(cuid())
+  spaceId     String
+  title       String
+  detail      String?
+  tags        Json?
+  dueAt       DateTime?
+  priority    TaskPriority @default(medium)
+  status      TaskStatus   @default(ready)
+  assigneeId  String?
+  createdById String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  space       Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  assignee    User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdBy   User         @relation("TaskCreator", fields: [createdById], references: [id])
+  messages    Message[]
 
-model Conflict {
-  id             String           @id @default(cuid())
-  spaceId        String
-  analysisId     String
-  title          String
-  explanation    String
-  severity       ConflictSeverity
-  status         ConflictStatus    @default(open)
-  resolutionNote String?
-  sourceIds      Json
-  space          Space            @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  analysis       Analysis         @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  @@index([spaceId, dueAt])
   @@index([spaceId, status])
 }
 
-model HandoffSnapshot {
-  id         String   @id @default(cuid())
-  spaceId    String
-  analysisId String
-  today      String
-  next24Hours Json
-  questions   Json
-  continuity Json
-  changedSince Json
-  space      Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
-}
+model Message {
+  id        String   @id @default(cuid())
+  spaceId   String
+  taskId    String?
+  eventId   String?
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
-model Activity {
-  id           String   @id @default(cuid())
-  spaceId      String
-  actorUserId  String?
-  verb         String
-  label        String
-  createdAt    DateTime @default(now())
-  space        Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  actor        User?    @relation(fields: [actorUserId], references: [id])
   @@index([spaceId, createdAt])
+  @@index([taskId, createdAt])
+  @@index([eventId, createdAt])
 }

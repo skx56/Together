@@ -1,1 +1,23 @@
-{"name":"Together","short_name":"Together","start_url":"/","display":"standalone","background_color":"#f7f4ef","theme_color":"#2f5d50","description":"Shared memory for people who coordinate life together."}
+{
+  "name": "Together",
+  "short_name": "Together",
+  "description": "Shared spaces for tasks, plans, and people.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffdf9",
+  "theme_color": "#2f5d50",
+  "icons": [
+    {
+      "src": "/icon",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

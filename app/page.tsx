@@ -27,6 +27,8 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { BrandMark } from "./brand-mark";
+import WorkspaceApp from "./workspace";
 
 type View = "plan" | "today" | "calendar" | "chat" | "sources" | "handoff" | "insights" | "continuity" | "settings";
 type AnalyzeState = "idle" | "listening" | "sorting" | "checking" | "ready";
@@ -127,24 +129,43 @@ export default function Home() {
 
   return (
     <main className="site-shell">
-      <nav className="landing-nav">
-        <a className="wordmark" href="#top"><span className="wordmark-mark">+</span>Together</a>
-        <div className="nav-links"><a href="/personal">Personal</a><a href="/small-business">Small business</a><a href="/family">Family</a><a href="/teams-and-friends">Teams and friends</a></div>
-        {clerkConfigured ? (
-          <><SignedOut><div className="auth-nav-actions"><a className="quiet-button" href="/sign-in">Sign in</a><a className="nav-cta" href="/sign-up">Start a space <ArrowRight size={16} /></a></div></SignedOut><SignedIn><span className="signed-in-nav-label">Workspace</span></SignedIn></>
-        ) : <button className="nav-cta" onClick={startPreview}>Start a space <ArrowRight size={16} /></button>}
-        <button className="menu-button" onClick={() => setMenu(!menu)} aria-label="Open menu"><Menu size={20}/></button>
-      </nav>
-      {menu && <div className="mobile-menu"><a href="/personal">Personal</a><a href="/small-business">Small business</a><a href="/family">Family</a><a href="/teams-and-friends">Teams and friends</a></div>}
-
       {clerkConfigured ? (
         <>
-          <SignedIn><DemoApp demoMode={false} onBack={() => undefined} /></SignedIn>
-          <ClerkLoading><LandingContent onStart={startPreview} authEnabled /></ClerkLoading>
-          <SignedOut><LandingContent onStart={startPreview} authEnabled /></SignedOut>
-      </>
-      ) : !started ? <LandingContent onStart={startPreview} authEnabled={false} /> : <DemoApp demoMode onBack={() => setStarted(false)} />}
-      <footer><a className="wordmark" href="#top"><span className="wordmark-mark">+</span>Together</a><span>Shared memory for life together.</span><span>© 2026</span></footer>
+          <SignedIn>
+            <WorkspaceApp />
+          </SignedIn>
+          <SignedOut>
+            <nav className="landing-nav">
+              <a className="wordmark" href="#top"><BrandMark className="wordmark-mark" size={22} />Together</a>
+              <div className="nav-links"><a href="/personal">Personal</a><a href="/small-business">Small business</a><a href="/family">Family</a><a href="/teams-and-friends">Teams and friends</a></div>
+              <div className="auth-nav-actions"><a className="quiet-button" href="/sign-in">Sign in</a><a className="nav-cta" href="/sign-up">Start a space <ArrowRight size={16} /></a></div>
+              <button className="menu-button" onClick={() => setMenu(!menu)} aria-label="Open menu"><Menu size={20}/></button>
+            </nav>
+            {menu && <div className="mobile-menu"><a href="/personal">Personal</a><a href="/small-business">Small business</a><a href="/family">Family</a><a href="/teams-and-friends">Teams and friends</a></div>}
+            <ClerkLoading><LandingContent onStart={startPreview} authEnabled /></ClerkLoading>
+            <LandingContent onStart={startPreview} authEnabled />
+            <footer><a className="wordmark" href="#top"><BrandMark className="wordmark-mark" size={22} />Together</a><span>Shared memory for life together.</span><span>© 2026</span></footer>
+          </SignedOut>
+        </>
+      ) : (
+        <>
+          <nav className="landing-nav">
+            <a className="wordmark" href="#top"><BrandMark className="wordmark-mark" size={22} />Together</a>
+            <div className="nav-links"><a href="/personal">Personal</a><a href="/small-business">Small business</a><a href="/family">Family</a><a href="/teams-and-friends">Teams and friends</a></div>
+            <button className="nav-cta" onClick={startPreview}>Start a space <ArrowRight size={16} /></button>
+            <button className="menu-button" onClick={() => setMenu(!menu)} aria-label="Open menu"><Menu size={20}/></button>
+          </nav>
+          {menu && <div className="mobile-menu"><a href="/personal">Personal</a><a href="/small-business">Small business</a><a href="/family">Family</a><a href="/teams-and-friends">Teams and friends</a></div>}
+          {!started ? (
+            <>
+              <LandingContent onStart={startPreview} authEnabled={false} />
+              <footer><a className="wordmark" href="#top"><BrandMark className="wordmark-mark" size={22} />Together</a><span>Shared memory for life together.</span><span>© 2026</span></footer>
+            </>
+          ) : (
+            <DemoApp demoMode onBack={() => setStarted(false)} />
+          )}
+        </>
+      )}
     </main>
   );
 }
@@ -501,7 +522,7 @@ function CreateSpaceView({ onCreate }: { onCreate: (details: SpaceDetails, token
     const token = `${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${Math.random().toString(36).slice(2, 7)}`;
     onCreate({ name: name.trim(), description: description.trim() || "A shared place for the people, plans, and details that matter here." }, token);
   };
-  return <main className="create-space-shell"><div className="create-space-card"><a className="wordmark" href="/"><span className="wordmark-mark">+</span>Together</a><div className="create-space-copy"><p className="eyebrow">YOUR FIRST SPACE</p><h1>Start with a place that belongs to your group.</h1><p>Name the space, describe what it is for, then invite the people who should be part of it.</p></div><div className="create-space-form"><label>Space name<input autoFocus value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="e.g. Product launch, Flatmates, Family care" /></label><label>Description <span>Optional</span><textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="What will this space help everyone coordinate?" /></label>{error && <p className="form-error">{error}</p>}<button className="primary-button large" onClick={create}>Create space <ArrowRight size={18}/></button></div><div className="create-space-note"><Users size={17}/><span>After creating it, you’ll get a private invite link to share with your people.</span></div></div></main>;
+  return <main className="create-space-shell"><div className="create-space-card"><a className="wordmark" href="/"><BrandMark className="wordmark-mark" size={22} />Together</a><div className="create-space-copy"><p className="eyebrow">YOUR FIRST SPACE</p><h1>Start with a place that belongs to your group.</h1><p>Name the space, describe what it is for, then invite the people who should be part of it.</p></div><div className="create-space-form"><label>Space name<input autoFocus value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="e.g. Product launch, Flatmates, Family care" /></label><label>Description <span>Optional</span><textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="What will this space help everyone coordinate?" /></label>{error && <p className="form-error">{error}</p>}<button className="primary-button large" onClick={create}>Create space <ArrowRight size={18}/></button></div><div className="create-space-note"><Users size={17}/><span>After creating it, you’ll get a private invite link to share with your people.</span></div></div></main>;
 }
 
 function DemoApp({ onBack, demoMode }: { onBack: () => void; demoMode: boolean }) {
@@ -604,7 +625,7 @@ function DemoApp({ onBack, demoMode }: { onBack: () => void; demoMode: boolean }
     <section className="app-frame">
       <aside className="app-sidebar">
         <div>
-          <a className="wordmark" href="#top" onClick={(event) => { event.preventDefault(); setView("plan"); onBack(); }}><span className="wordmark-mark">+</span>Together</a>
+          <a className="wordmark" href="#top" onClick={(event) => { event.preventDefault(); setView("plan"); onBack(); }}><BrandMark className="wordmark-mark" size={22} />Together</a>
           <p className="sidebar-label">Your spaces</p>
           <button className="space-switcher" onClick={() => setView("settings")}>
             <span className="space-avatar">M</span>
@@ -1028,7 +1049,7 @@ Continuity: ${backup ? "Rohan is assigned as backup." : "Priya is still the sing
   return (
     <div className="handoff-view">
       <div className="handoff-actions"><span className="status-chip ready">Ready to share</span><div className="handoff-button-row"><button className="quiet-button" onClick={copy}>{copied ? <><Check size={15}/> Copied</> : <><Clipboard size={15}/> Copy as message</>}</button><button className="quiet-button" onClick={share}><Share2 size={15}/> Share</button></div></div>
-      <article className="handoff-sheet paper-settle"><p className="eyebrow">Mom's Week · Tuesday, 14 October</p><h2>Here's what's moving today.</h2><p className="handoff-lead">A short brief so you can step in without needing the whole story.</p><div className="handoff-block"><h3>Today</h3><p><strong>10:30 AM · Mom's clinic appointment</strong><br/>Priya is bringing the insurance card.</p></div><div className="handoff-block"><h3>Still to decide</h3><p>Confirm whether the plumber is coming Tuesday afternoon. Rohan needs a time for the prescription pickup.</p></div><div className="handoff-block"><h3>One thing to know</h3><p>{resolved ? "The appointment is confirmed for Tuesday at 10:30 AM, based on the clinic instructions." : "The appointment date is still awaiting Priya's decision."}</p></div><div className="handoff-block"><h3>Continuity</h3><p>{backup ? "Rohan has been assigned as backup for Priya's key responsibilities." : "If Priya is offline, three pieces of the day still need backup coverage."}</p></div><div className="handoff-signoff"><span className="wordmark-mark">+</span><span>Together makes the invisible work visible.</span></div></article>
+      <article className="handoff-sheet paper-settle"><p className="eyebrow">Mom's Week · Tuesday, 14 October</p><h2>Here's what's moving today.</h2><p className="handoff-lead">A short brief so you can step in without needing the whole story.</p><div className="handoff-block"><h3>Today</h3><p><strong>10:30 AM · Mom's clinic appointment</strong><br/>Priya is bringing the insurance card.</p></div><div className="handoff-block"><h3>Still to decide</h3><p>Confirm whether the plumber is coming Tuesday afternoon. Rohan needs a time for the prescription pickup.</p></div><div className="handoff-block"><h3>One thing to know</h3><p>{resolved ? "The appointment is confirmed for Tuesday at 10:30 AM, based on the clinic instructions." : "The appointment date is still awaiting Priya's decision."}</p></div><div className="handoff-block"><h3>Continuity</h3><p>{backup ? "Rohan has been assigned as backup for Priya's key responsibilities." : "If Priya is offline, three pieces of the day still need backup coverage."}</p></div><div className="handoff-signoff"><BrandMark className="wordmark-mark" size={18} /><span>Together makes the invisible work visible.</span></div></article>
     </div>
   );
 }
