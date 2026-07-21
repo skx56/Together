@@ -1,6 +1,6 @@
 # Together
 
-Together is the shared memory for people who coordinate life together: family, friends, teammates, clubs, care circles, and work groups. This repository currently contains a premium, zero-infra-cost app slice: Clerk-backed Google/email auth routes, a seeded workspace, plan, sources, decision desk, source-backed evidence drawer, command palette, continuity score, handoff brief, local persistence, offline shell service worker, PWA manifest, Prisma data model, and seed-backed plan API.
+Together is a shared workspace for people who coordinate life together: family, friends, teammates, clubs, care circles, and work groups. A new authenticated user starts with an empty account, creates a space, invites people with a link, then adds context, conversations, tasks, and calendar items as the space grows. The public landing page includes audience-specific product pages and the signed-in workspace focuses on spaces, context, chat, calendar, and settings.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ Then open `http://127.0.0.1:3002`.
 
 ## Demo API
 
-`GET /api/demo/plan` returns the deterministic Mom’s Week plan used for the $0 runtime path. It intentionally has no dependency on an OpenAI key, database, auth provider, or storage provider.
+`GET /api/demo/plan` remains available for the local preview path. It intentionally has no dependency on an OpenAI key, database, auth provider, or storage provider.
 
 ## Auth Setup
 
@@ -32,19 +32,18 @@ Then open `http://127.0.0.1:3002`.
 
 The auth screens live at `/sign-in` and `/sign-up`, and the root app is wrapped in Clerk middleware/provider when keys are present.
 
-## Demo flows to try
+## Local preview flows to try
 
-- Press `Cmd/Ctrl+K` to jump between Plan, Today, Sources, Handoff, Continuity, and Settings.
-- Open **Why this exists** to see the evidence drawer with cited source snippets.
-- Add a source in **Sources** and refresh the plan. The demo stores local state in your browser.
-- Assign Rohan as backup in **Continuity** and watch the score update.
-- Copy or share the **Handoff** brief.
+- Without Clerk keys, the app runs in local preview mode with sample content.
+- With Clerk keys, sign in to create a fresh space and use the invite link from Settings.
+- Calendar supports month, week, and agenda views.
+- Context and chat start empty for a new authenticated space and persist locally in the browser.
 
 ## Next integration steps
 
 1. Add Clerk user synchronization into Prisma.
 2. Generate the Prisma client and connect Neon using `.env.example`.
-3. Move the seed response into database-backed spaces, sources, and analyses.
+3. Move spaces, members, invites, sources, messages, and events into database-backed storage.
 4. Add the optional OpenAI organize route behind a daily quota and source hash.
 
 The UI is designed to keep the demo path usable while those services are configured.
